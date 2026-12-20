@@ -17,10 +17,11 @@ export interface Person {
 }
 
 function App() {
-  const [money, setMoney] = useState<number>(() => {
+  const [moneyInput, setMoneyInput] = useState(() => {
     const saved = localStorage.getItem("money");
-    return saved !== null ? JSON.parse(saved) : 0;
+    return saved !== null ? String(JSON.parse(saved)) : "0";
   });
+  const money = Number(moneyInput) || 0;
 
   const [people, setPeople] = useState<Person[]>(() => {
     const saved = localStorage.getItem("people");
@@ -83,14 +84,16 @@ function App() {
 
             <InputGroupInput
               type="text"
-              value={money}
+              inputMode="decimal"
+              value={moneyInput}
               onChange={(e) => {
-                if (isNaN(Number(e.target.value))) return;
-                setMoney(Number(e.target.value));
+                if (/^\d*\.?\d*$/.test(e.target.value)) {
+                  setMoneyInput(e.target.value);
+                }
               }}
             />
 
-            <InputGroupButton onClick={() => setMoney(0)}>
+            <InputGroupButton onClick={() => setMoneyInput("0")}>
               <XIcon />
             </InputGroupButton>
           </InputGroup>
@@ -103,6 +106,7 @@ function App() {
             onKeyDown={(e) => {
               if (e.key === "Enter") addPerson();
             }}
+            placeholder="Enter name for cut"
           />
 
           <Button onClick={addPerson} variant="ghost">
